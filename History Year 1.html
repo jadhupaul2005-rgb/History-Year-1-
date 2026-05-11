@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ইতিহাস ও সাধারণ জ্ঞান কুইজ</title>
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --correct-bg: #1b5e20; /* গাঢ় সবুজ */
+            --wrong-bg: #b71c1c;   /* গাঢ় লাল */
+            --text-light: #ffffff;
+            --text-dark: #212121;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+        }
+
+        #quiz-container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .timer {
+            font-size: 20px;
+            font-weight: bold;
+            color: #d32f2f;
+        }
+
+        .question-text {
+            font-size: 19px;
+            font-weight: bold;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 10px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            background-color: #fff;
+            text-align: left;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #000;
+        }
+
+        /* সঠিক উত্তরের গাঢ় কালার ও সাদা বোল্ড লেখা */
+        .correct {
+            background-color: var(--correct-bg) !important;
+            color: var(--text-light) !important;
+            border-color: #003300 !important;
+            font-weight: 900 !important;
+        }
+
+        /* ভুল উত্তরের গাঢ় কালার ও সাদা বোল্ড লেখা */
+        .wrong {
+            background-color: var(--wrong-bg) !important;
+            color: var(--text-light) !important;
+            border-color: #4b0000 !important;
+            font-weight: 900 !important;
+        }
+
+        #next-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            display: none;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        #result-screen {
+            text-align: center;
+            display: none;
+        }
+
+        .score-text {
+            font-size: 26px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <div id="quiz-box">
+        <div class="header">
+            <span style="font-weight:bold;">প্রশ্ন: <span id="q-count">1</span>/50</span>
+            <div class="timer" id="timer">05:00</div>
+        </div>
+        
+        <div class="question-text" id="q-text">লোড হচ্ছে...</div>
+        <div id="options-box"></div>
+        <button id="next-btn" onclick="nextQuestion()">পরবর্তী প্রশ্ন ➔</button>
+    </div>
+
+    <div id="result-screen">
+        <h2>কুইজ শেষ!</h2>
+        <div class="score-text">আপনার স্কোর: <span id="final-score">0</span> / 50</div>
+        <button onclick="location.reload()" style="padding:10px 20px; cursor:pointer;">আবার চেষ্টা করুন</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        { q: "১. বঙ্গাব্দের সূচনা।", opts: ["১৫৫৬", "১৫২৬", "১৫৬৫", "১৫২৯"], ans: 0 },
+        { q: "২. অশোকের কলিঙ্গ বিজয়", opts: ["২৬১", "২৭১", "২৮৭", "২৮১"], ans: 0 },
+        { q: "৩. দিল্লির সিংহাসনে ইলতুৎমিস।", opts: ["১২০০", "১২১০", "১২১১", "কোনোটিই নয়"], ans: 2 },
+        { q: "৪. গ্রিসের অলিম্পিয়া শহরে প্রথম অলিম্পিক গেমস অনুষ্ঠিত হয়।", opts: ["৭৭৬", "৭০০", "৭৭০", "৭৯০"], ans: 0 },
+        { q: "৫. হুমায়ুনের সিংহাসনারোহণ।", opts: ["১৫৩০", "১৫৪০", "১৫২০", "১৫২৯"], ans: 0 },
+        { q: "৬. হর্ষবর্ধনের রাজ্যাভিষেক। হর্ষাব্দের সূচনা।", opts: ["৫০৫", "৬০৬", "৭০৭", "৮০৮"], ans: 1 },
+        { q: "৭. খিজির খাঁ সৈয়দ কর্তৃক সৈয়দ বংশের প্রতিষ্ঠা।", opts: ["১৩৯৪", "১৪১৩", "১৩১৩", "১৪১৪"], ans: 3 },
+        { q: "৮. এই সময়কে “ভারতের সুবর্ণযুগ” বলা হয়।", opts: ["৩৪০", "৩৮০", "৩৭০", "৩৯০"], ans: 1 },
+        { q: "৯. হিউয়েন সাঙ-এর ভারত ভ্রমণ।", opts: ["৬২৮- ৬৪৮", "৬২৯- ৬৪৫", "৬৫০- ৬৬০", "৬৭১- ৬৭৩"], ans: 1 },
+        { q: "১০. হুমায়ুনের মৃত্যু।", opts: ["১৫৫৬", "১৫২৬", "১৫৬৫", "১৫২৯"], ans: 0 },
+        { q: "১১. তরাইনের দ্বিতীয় যুদ্ধ।", opts: ["১১৬১", "১১৮০", "১১৯২", "কোনোটিই নয়"], ans: 2 },
+        { q: "১২. পানিপথের প্রথম যুদ্ধে বাবর ইব্রাহিম লোদীকে পরাজিত করেন।", opts: ["১৫৬০", "১৫৫৬", "১৫২০", "১৫২৬"], ans: 3 },
+        { q: "১৩. কালিকট বন্দরে ভাস্কো-দা-গামার আগমন।", opts: ["১৪৮০", "১৭৬৭", "১৪৭৬", "১৪৯৮"], ans: 3 },
+        { q: "১৪. পানিপথের প্রথম যুদ্ধ", opts: ["১৫৬০", "১৫৫৬", "১৫২০", "১৫২৬"], ans: 3 },
+        { q: "১৫. লিওনার্দো দা ভিঞ্চি মোনালিসা চিত্রটি অঙ্কন করলেন।", opts: ["১৪৮০", "১৫১০", "১৪৭৬", "১৫০৩"], ans: 3 },
+        { q: "১৬. পুরীর জগন্নাথ মন্দির নির্মাণ।", opts: ["১০৬০- ১১৪০", "১০৭৬- ১১৮০", "১০৭৬- ১১৪৮", "কোনোটিই নয়"], ans: 2 },
+        { q: "১৭. তৈমুরলঙের ভারত আক্রমণ।", opts: ["১৩০০", "১৩১০", "১৩৩০", "১৩৯৮"], ans: 3 },
+        { q: "১৮. চিনে গ্রেট ওয়াল নির্মাণ শুরু।", opts: ["২১৪", "২২৮", "২৩৬", "২৪০"], ans: 0 },
+        { q: "১৯. প্রথম তরাইনের যুদ্ধ। বিজয়ী পৃথ্বীরাজ চৌহান।", opts: ["১১৬১", "১১৮০", "১১৯১", "কোনোটিই নয়"], ans: 2 },
+        { q: "২০. শকাব্দর সূচনা।", opts: ["৭৬", "৭৮", "৮৬", "কোনোটিই নয়"], ans: 1 },
+        { q: "২১. অক্সফোর্ড বিশ্ববিদ্যালয়- এর প্রতিষ্ঠা।", opts: ["১১৭৩", "১২৩০", "১১৬৩", "কোনোটিই নয়"], ans: 2 },
+        { q: "২২. ভ্রমণ বৃত্তান্ত সু-ইউ-কি (হিউয়েন সাঙ)।", opts: ["৬২৮- ৬৪৮", "৬২৯- ৬৪৫", "৬৫০-৬৬০", "৬৭১-৬৭৩"], ans: 1 },
+        { q: "২৩. মহাবীরের জন্ম।", opts: ["৫৪০", "৫৩৬", "৫৬৬", "৫৬০"], ans: 0 },
+        { q: "২৪. সুলতান মাহমুদ কর্তৃক সোমনাথ মন্দির লুণ্ঠন।", opts: ["১০৬২", "১০২৮", "১০২৬", "১০৫২"], ans: 2 },
+        { q: "২৫. যীশূ খ্রিস্টকে ক্রুশবিদ্ধ করা হল।", opts: ["৩৩", "২৯", "৫৫", "কোনোটিই নয়"], ans: 1 },
+        { q: "২৬. তরাইনের তৃতীয় যুদ্ধ।", opts: ["১১৯৫", "১২০০", "১২১৫", "কোনোটিই নয়"], ans: 2 },
+        { q: "২৭. লোহার আবিষ্কার।", opts: ["১০০০", "১১০০", "১২০০", "১৩০০"], ans: 0 },
+        { q: "২৮. ভাস্কো-দা-গামা কর্তৃক জলপথে ভারতে আসার পথ আবিষ্কার।", opts: ["১৪৮০", "১৭৬৭", "১৪৭৬", "১৪৯৮"], ans: 3 },
+        { q: "২৯. আর্যভট্টের জন্ম।", opts: ["৪৮৬", "৪৭৬", "৫৮৬", "৪৮০"], ans: 1 },
+        { q: "৩০. সুলতান মাহমুদের ভারত আক্রমণ শুরু।", opts: ["৩০০৩", "২০০২", "১০০১", "৪০০৮"], ans: 2 },
+        { q: "৩১. মহাবীরের মৃত্যু।", opts: ["৪৬৮", "৪৮০", "৪৭০", "৬৭৫"], ans: 0 },
+        { q: "৩২. গুরু নানকের জন্ম।", opts: ["১৪০০", "১৪১৩", "১৪৫০", "১৪৬৯"], ans: 3 },
+        { q: "৩৩. খানুয়ার যুদ্ধ।", opts: ["১৫৬০", "১৫৫৬", "১৫২০", "১৫২৭"], ans: 3 },
+        { q: "৩৪. আকবরের রাজ্যাভিষেক।", opts: ["১৫৫৬", "১৫২৬", "১৫৬৫", "১৫২৯"], ans: 0 },
+        { q: "৩৫. পৃথ্বিরাজ চৌহানের পতন।", opts: ["১১৬১", "১১৮০", "১১৯২", "কোনোটিই নয়"], ans: 2 },
+        { q: "৩৬. হজরত মহম্মদের জন্ম।", opts: ["৫৮০", "৫৭০", "৫৬০", "৫৫০"], ans: 1 },
+        { q: "৩৭. যীশু খ্রিস্টের জন্ম।", opts: ["৩৩", "৪৪", "৫৫", "কোনোটিই নয়"], ans: 0 },
+        { q: "৩৮. ঘর্ঘরার যুদ্ধ।", opts: ["১৫২৭", "১৫৫৬", "১৫২০", "১৫২৯"], ans: 3 },
+        { q: "৩৯. হিজরি সন শুরু হয়।", opts: ["৫২২", "৬২২", "৬৫৬", "৬৬০"], ans: 1 },
+        { q: "৪০. দ্বিতীয় পানিপথের যুদ্ধ।", opts: ["১৫৫৬", "১৫২৬", "১৫৬৫", "১৫২৯"], ans: 0 },
+        { q: "৪১. কুতুবমিনার প্রতিষ্ঠা।", opts: ["1200", "1210", "1221", "1231"], ans: 3 },
+        { q: "৪২. আলেকজান্ডার ভারতে ছিলেন (মাস)।", opts: ["327-326", "427-426", "456-457", "336-337"], ans: 0 },
+        { q: "৪৩. ভারতবর্ষে মুসলিম আমলের সূচনা।", opts: ["1161", "1191", "1192", "কোনোটিই নয়"], ans: 2 },
+        { q: "৪৪. বুদ্ধদেবের জন্ম।", opts: ["563", "536", "566", "560"], ans: 0 },
+        { q: "৪৫. চেঙ্গিস খানের ভারত আক্রমণ।", opts: ["1195", "1200", "1221", "কোনোটিই নয়"], ans: 2 },
+        { q: "৪৬. বাবরের মৃত্যু।", opts: ["1530", "1540", "1520", "1529"], ans: 0 },
+        { q: "৪৭. গৌতম বুদ্ধের মহাপরিনির্বাণ।", opts: ["486", "480", "470", "475"], ans: 0 },
+        { q: "৪৮. মহাভারত রচিত হল।", opts: ["1000", "1100", "1200", "1300"], ans: 0 },
+        { q: "৪৯. চৌসার যুদ্ধ।", opts: ["1539", "1530", "1520", "1529"], ans: 0 },
+        { q: "৫০. ইংল্যান্ড ও ফ্রান্সের মধ্যে শতবর্ষের যুদ্ধ সূচনা।", opts: ["1300", "1310", "1330", "1338"], ans: 3 }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+    let timeLeft = 300;
+    let timerInt;
+
+    const qText = document.getElementById('q-text');
+    const optBox = document.getElementById('options-box');
+    const nextBtn = document.getElementById('next-btn');
+    const qCount = document.getElementById('q-count');
+    const timerEl = document.getElementById('timer');
+
+    function startTimer() {
+        timerInt = setInterval(() => {
+            let m = Math.floor(timeLeft / 60);
+            let s = timeLeft % 60;
+            timerEl.innerText = `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+            if (timeLeft <= 0) { clearInterval(timerInt); finish(); }
+            timeLeft--;
+        }, 1000);
+    }
+
+    function loadQ() {
+        nextBtn.style.display = "none";
+        const data = quizData[currentIdx];
+        qCount.innerText = currentIdx + 1;
+        qText.innerText = data.q;
+        optBox.innerHTML = "";
+
+        data.opts.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.innerText = opt;
+            btn.className = 'option-btn';
+            btn.onclick = () => check(btn, i);
+            optBox.appendChild(btn);
+        });
+    }
+
+    function check(btn, i) {
+        const correct = quizData[currentIdx].ans;
+        const all = document.querySelectorAll('.option-btn');
+        all.forEach(b => b.disabled = true);
+
+        if (i === correct) {
+            btn.classList.add('correct');
+            btn.innerText += " ✅";
+            score++;
+        } else {
+            btn.classList.add('wrong');
+            all[correct].classList.add('correct');
+            all[correct].innerText += " ✅";
+        }
+        nextBtn.style.display = "block";
+    }
+
+    function nextQuestion() {
+        currentIdx++;
+        if (currentIdx < quizData.length) loadQ(); else finish();
+    }
+
+    function finish() {
+        clearInterval(timerInt);
+        document.getElementById('quiz-box').style.display = "none";
+        document.getElementById('result-screen').style.display = "block";
+        document.getElementById('final-score').innerText = score;
+    }
+
+    loadQ();
+    startTimer();
+</script>
+
+</body>
+</html>
